@@ -1,0 +1,25 @@
+# 当前 provider：frp client。只把回环地址上的 AzurPilot 接入网关。
+serverAddr = "{{ .Envs.JANUS_CONNECTOR_SERVER }}"
+serverPort = {{ .Envs.JANUS_CONNECTOR_CONTROL_PORT }}
+loginFailExit = false
+
+auth.method = "token"
+auth.additionalScopes = ["HeartBeats", "NewWorkConns"]
+auth.tokenSource.type = "file"
+auth.tokenSource.file.path = "/etc/janus-infra/secrets/connector-token"
+
+transport.tls.enable = true
+transport.tls.serverName = "{{ .Envs.JANUS_CONNECTOR_TLS_SERVER_NAME }}"
+transport.tls.certFile = "/etc/janus-infra/tls/client.crt"
+transport.tls.keyFile = "/etc/janus-infra/tls/client.key"
+transport.tls.trustedCaFile = "/etc/janus-infra/tls/ca.crt"
+
+[[proxies]]
+name = "azurpilot-extension-api"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = {{ .Envs.JANUS_BACKEND_PORT }}
+remotePort = {{ .Envs.JANUS_CONNECTOR_DATA_PORT }}
+
+log.to = "console"
+log.level = "warn"

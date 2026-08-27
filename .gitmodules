@@ -1,0 +1,8 @@
+[submodule "components/janus"]
+	path = components/janus
+	url = git@github.com:midolii/Janus.git
+	branch = main
+[submodule "components/azurpilot"]
+	path = components/azurpilot
+	url = git@github.com:midolii/AzurPilot.git
+	branch = api-main

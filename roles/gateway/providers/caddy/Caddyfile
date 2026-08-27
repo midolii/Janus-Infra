@@ -1,0 +1,34 @@
+http://{$JANUS_DOMAIN:janus.midolii.com} {
+	bind {$JANUS_GATEWAY_BIND:127.0.0.1}
+	redir https://{host}{uri} permanent
+}
+
+{$JANUS_DOMAIN:janus.midolii.com} {
+	bind {$JANUS_GATEWAY_BIND:127.0.0.1}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		-X-Powered-By
+	}
+
+	@janus_internal path /api/janus/* /_serverFn/*
+	handle @janus_internal {
+		reverse_proxy 127.0.0.1:3100
+	}
+
+	# Caddy 原生支持 WebSocket Upgrade。只允许扩展命名空间，绝不公开 /ws/*。
+	@azurpilot_extension path /api/v1/*
+	handle @azurpilot_extension {
+		reverse_proxy 127.0.0.1:62548 {
+			stream_close_delay 5m
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3100
+	}
+}

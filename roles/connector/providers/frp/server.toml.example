@@ -1,0 +1,23 @@
+# 当前 provider：frp server。bindAddr 必须渲染为明确入口 IP。
+bindAddr = "{{ .Envs.JANUS_CONNECTOR_BIND }}"
+bindPort = {{ .Envs.JANUS_CONNECTOR_CONTROL_PORT }}
+
+# 业务数据端只允许同机网关访问，不暴露到公网网卡。
+proxyBindAddr = "127.0.0.1"
+
+auth.method = "token"
+auth.additionalScopes = ["HeartBeats", "NewWorkConns"]
+auth.tokenSource.type = "file"
+auth.tokenSource.file.path = "/etc/janus-infra/secrets/connector-token"
+
+transport.tls.force = true
+transport.tls.certFile = "/etc/janus-infra/tls/server.crt"
+transport.tls.keyFile = "/etc/janus-infra/tls/server.key"
+transport.tls.trustedCaFile = "/etc/janus-infra/tls/ca.crt"
+
+allowPorts = [
+  { single = {{ .Envs.JANUS_CONNECTOR_DATA_PORT }} },
+]
+
+log.to = "console"
+log.level = "warn"

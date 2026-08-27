@@ -1,0 +1,31 @@
+[Unit]
+Description=Janus private connector server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=janus-connector
+Group=janus-connector
+EnvironmentFile=/etc/janus-infra/current.env
+ExecStart=/usr/local/bin/frps -c /etc/janus-infra/connector-server.toml
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectClock=true
+ProtectControlGroups=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadOnlyPaths=/etc/janus-infra
+
+[Install]
+WantedBy=multi-user.target
